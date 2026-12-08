@@ -12,6 +12,12 @@ An AI-powered Flask web application that predicts cardiovascular disease (CVD) r
 - **PDF Report** — downloadable formatted patient assessment report
 - **Quick Health Quiz** — lifestyle risk signal without needing lab values
 - **User Authentication** — register/login with hashed password storage
+## Screenshots
+
+![Home](static/images/HomeScreen.png)
+![Prediction Result](static/images/Result.png)
+![SHAP Explanation](static/images/Model.png)
+
 
 ## Tech Stack
 
