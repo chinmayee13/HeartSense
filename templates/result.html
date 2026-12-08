@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-md">
+
+  <!-- ══ VERDICT ══════════════════════════════════════════════ -->
+  <div class="verdict-card {% if result==1 %}verdict-high{% else %}verdict-low{% endif %}">
+    <div style="flex:1;">
+      <div class="verdict-label">{{ name }}'s Assessment — XGBoost Model</div>
+      <div class="verdict-text {% if result==1 %}high{% else %}low{% endif %}">
+        {% if result==1 %}⚠ High Cardiovascular Risk{% else %}✅ Low Cardiovascular Risk{% endif %}
+      </div>
+      <div style="color:var(--slate);font-size:0.9rem;margin-top:6px;">{{ label }}</div>
+
+      <!-- Risk probability bar -->
+      <div style="margin-top:16px;max-width:400px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.77rem;color:var(--slate);margin-bottom:5px;">
+          <span>Risk Probability</span>
+          <span style="font-weight:700;color:{% if result==1 %}#ef233c{% else %}#22c55e{% endif %};">{{ risk_pct }}%</span>
+        </div>
+        <div style="height:9px;background:var(--navy-3);border-radius:5px;overflow:hidden;">
+          <div style="height:100%;width:{{ risk_pct }}%;border-radius:5px;
+               background:{% if risk_pct > 60 %}linear-gradient(90deg,#f59e0b,#ef233c)
+               {% elif risk_pct > 40 %}linear-gradient(90deg,#22c55e,#f59e0b)
+               {% else %}#22c55e{% endif %};
+               transition:width 1.2s ease;"></div>
+        </div>
+
+      <!-- Risk Category -->
+      {% if risk_cat is defined %}
+      <div style="margin-top:14px;background:var(--navy-3);border-radius:10px;padding:12px 16px;max-width:400px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <div style="font-size:0.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--slate);margin-bottom:3px;">Risk Category</div>
+            <div style="font-weight:800;font-size:1rem;color:{% if risk_cls=='good' %}var(--green){% elif risk_cls=='warn' %}var(--amber){% else %}var(--red){% endif %};">
+              {{ risk_cat }}
+            </div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--slate);max-width:200px;">{{ risk_advice }}</div>
+        </div>
+      </div>
+      {% endif %}
+        <div style="font-size:0.74rem;color:var(--slate);margin-top:4px;">
+          Model confidence: <strong style="color:var(--white);">{{ risk_pct }}%</strong> probability of cardiovascular risk.
+        </div>
+      </div>
+    </div>
+    <div class="verdict-actions">
+      <a href="{{ url_for('static', filename='reports/patient_report.pdf') }}"
+         class="btn-primary" target="_blank">📄 Report</a>
+      <a href="/predict" class="btn-ghost">🔄 New</a>
+      <a href="/whatif-page" class="btn-ghost" style="background:rgba(239,35,60,0.12);border-color:rgba(239,35,60,0.3);color:#fca5a5;">🔬 What If?</a>
+      <a href="/dashboard" class="btn-ghost">📊 Dashboard</a>
+    </div>
+  </div>
+
+  <!-- ══ HEALTH SCORE + BMI + BP ═══════════════════════════════ -->
+  <div class="stats-3" style="margin-bottom:20px;">
+
+    <!-- Health Score ring -->
+    <div class="card" style="text-align:center;">
+      <div class="card-title">Health Score</div>
+      <div class="score-ring">
+        <svg viewBox="0 0 120 120" width="110" height="110">
+          <circle class="track" cx="60" cy="60" r="50"/>
+          <circle class="fill" cx="60" cy="60" r="50"
+            stroke="{% if health_score>=70 %}#22c55e{% elif health_score>=45 %}#f59e0b{% else %}#ef233c{% endif %}"
+            stroke-dasharray="314"
+            stroke-dashoffset="{{ 314-(health_score/100*314) }}"/>
+        </svg>
+        <div class="score-value"
+          style="color:{% if health_score>=70 %}#22c55e{% elif health_score>=45 %}#f59e0b{% else %}#ef233c{% endif %}">
+          {{ health_score }}
+        </div>
+      </div>
+      <div style="font-size:0.78rem;color:var(--slate);">
+        {% if health_score>=70 %}Good{% elif health_score>=45 %}Moderate{% else %}Needs attention{% endif %}
+      </div>
+    </div>
+
+    <!-- BMI -->
+    <div class="card">
+      <div class="card-title">BMI</div>
+      <div style="font-family:var(--serif);font-size:2.8rem;line-height:1;margin-bottom:5px;">
+        <span class="chip-value {{ bmi_cls }}">{{ bmi }}</span>
+      </div>
+      <div class="chip-value {{ bmi_cls }}" style="font-size:0.88rem;margin-bottom:10px;">{{ bmi_cat }}</div>
+      <div class="bmi-scale">
+        <div style="background:#3b82f6;flex:1.85;"></div>
+        <div style="background:#22c55e;flex:6.5;"></div>
+        <div style="background:#f59e0b;flex:5;"></div>
+        <div style="background:#ef233c;flex:6.5;"></div>
+      </div>
+      <div style="font-size:0.68rem;color:var(--slate);margin-top:3px;display:flex;justify-content:space-between;">
+        <span>Under</span><span>Normal</span><span>Over</span><span>Obese</span>
+      </div>
+      <div style="font-size:0.78rem;color:var(--slate);margin-top:8px;">
+        {{ data.height|int }}cm · {{ data.weight }}kg
+      </div>
+    </div>
+
+    <!-- Blood Pressure -->
+    <div class="card">
+      <div class="card-title">Blood Pressure</div>
+      <div style="font-family:var(--serif);font-size:2.1rem;line-height:1;margin-bottom:4px;">
+        {{ data.ap_hi|int }}<span style="font-size:1.1rem;color:var(--slate);">/</span>{{ data.ap_lo|int }}
+      </div>
+      <div class="chip-value {{ bp_cls }}" style="font-size:0.88rem;margin-bottom:10px;">{{ bp_cat }}</div>
+      <div class="risk-meter">
+        <div class="risk-meter-track">
+          <div class="risk-meter-needle"
+            style="left:{% if data.ap_hi<120 %}12{% elif data.ap_hi<130 %}35{% elif data.ap_hi<140 %}62{% else %}85{% endif %}%;"></div>
+        </div>
+      </div>
+      <div style="font-size:0.67rem;color:var(--slate);display:flex;justify-content:space-between;margin-top:3px;">
+        <span>Normal</span><span>Elevated</span><span>Stage 1</span><span>Stage 2</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ SHAP VISUALISER ═══════════════════════════════════════ -->
+  {% if shap_data and shap_data.features %}
+  <div class="card" style="margin-bottom:20px;">
+
+    <!-- Header + legend -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px;">
+      <div>
+        <div class="card-title" style="margin-bottom:4px;">Why did the model predict this?</div>
+        <div style="font-size:0.82rem;color:var(--slate);max-width:580px;line-height:1.6;">
+          SHAP (SHapley Additive exPlanations) breaks down the prediction into each feature's contribution.
+          Every bar shows how much that health factor <strong style="color:var(--white);">pushed the risk up or down</strong>
+          for this specific patient.
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--slate);">
+          <div style="width:12px;height:12px;background:#ef233c;border-radius:3px;"></div> Increases risk
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--slate);">
+          <div style="width:12px;height:12px;background:#3b82f6;border-radius:3px;"></div> Reduces risk
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab switcher -->
+    <div style="display:flex;gap:8px;margin:16px 0 20px;">
+      <button onclick="showTab('waterfall')" id="tab-waterfall"
+        class="shap-tab shap-tab-active">📊 Waterfall</button>
+      <button onclick="showTab('bar')"       id="tab-bar"
+        class="shap-tab">📈 Bar Chart</button>
+      <button onclick="showTab('breakdown')" id="tab-breakdown"
+        class="shap-tab">🔍 Breakdown</button>
+    </div>
+
+    <!-- ── TAB 1: Waterfall ── -->
+    <div id="view-waterfall">
+      <canvas id="waterfallChart" style="max-height:380px;"></canvas>
+      <div style="font-size:0.76rem;color:var(--slate);margin-top:10px;text-align:center;">
+        Bars start from the base value (average model output) and accumulate to the final prediction.
+        The longest bars have the most impact.
+      </div>
+    </div>
+
+    <!-- ── TAB 2: Horizontal Bar ── -->
+    <div id="view-bar" style="display:none;">
+      <canvas id="barChart" style="max-height:380px;"></canvas>
+      <div style="font-size:0.76rem;color:var(--slate);margin-top:10px;text-align:center;">
+        Features ranked by absolute impact. Longer bar = stronger influence on prediction.
+      </div>
+    </div>
+
+    <!-- ── TAB 3: Breakdown cards ── -->
+    <div id="view-breakdown" style="display:none;">
+      <div id="breakdownCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;"></div>
+      <div style="font-size:0.76rem;color:var(--slate);margin-top:14px;text-align:center;">
+        Each card shows the patient's value for that feature and how it affects the prediction.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SHAP explanation guide -->
+  <div class="card" style="margin-bottom:20px;background:var(--navy-3);">
+    <div class="card-title">How to read this chart</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="font-size:1.4rem;flex-shrink:0;">📍</div>
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:3px;">Base Value</div>
+          <div style="font-size:0.8rem;color:var(--slate);">
+            The starting point — the model's average prediction across all training patients.
+            Value: <strong style="color:var(--white);">{{ (shap_data.base_value * 100)|round(1) }}%</strong>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="font-size:1.4rem;flex-shrink:0;">🔴</div>
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:3px;">Red bars</div>
+          <div style="font-size:0.8rem;color:var(--slate);">
+            This feature pushed the prediction <strong style="color:#ef233c;">towards High Risk</strong>.
+            The longer the bar, the stronger the effect.
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="font-size:1.4rem;flex-shrink:0;">🔵</div>
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:3px;">Blue bars</div>
+          <div style="font-size:0.8rem;color:var(--slate);">
+            This feature pushed the prediction <strong style="color:#3b82f6;">towards Low Risk</strong>.
+            It acts as a protective factor.
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="font-size:1.4rem;flex-shrink:0;">⚖️</div>
+        <div>
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:3px;">Final output</div>
+          <div style="font-size:0.8rem;color:var(--slate);">
+            All bars add up from the base value to produce the final
+            <strong style="color:{% if result==1 %}#ef233c{% else %}#22c55e{% endif %};">{{ risk_pct }}%</strong> risk score.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ══ PATIENT SUMMARY ═══════════════════════════════════════ -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Patient Input Summary</div>
+    <div class="summary-chips">
+      <div class="chip"><div class="chip-label">Age</div><div class="chip-value">{{ data.age|int }} yrs</div></div>
+      <div class="chip"><div class="chip-label">Gender</div><div class="chip-value">{{ 'Male' if data.gender==1 else 'Female' }}</div></div>
+      <div class="chip"><div class="chip-label">Height</div><div class="chip-value">{{ data.height|int }} cm</div></div>
+      <div class="chip"><div class="chip-label">Weight</div><div class="chip-value">{{ data.weight }} kg</div></div>
+      <div class="chip"><div class="chip-label">BMI</div><div class="chip-value {{ bmi_cls }}">{{ bmi }}</div></div>
+      <div class="chip"><div class="chip-label">Systolic BP</div><div class="chip-value {{ bp_cls }}">{{ data.ap_hi|int }}</div></div>
+      <div class="chip"><div class="chip-label">Diastolic BP</div><div class="chip-value">{{ data.ap_lo|int }}</div></div>
+      <div class="chip"><div class="chip-label">Cholesterol</div>
+        <div class="chip-value {{ 'good' if data.cholesterol==1 else 'warn' if data.cholesterol==2 else 'bad' }}">
+          Level {{ data.cholesterol }}</div></div>
+      <div class="chip"><div class="chip-label">Glucose</div>
+        <div class="chip-value {{ 'good' if data.gluc==1 else 'warn' if data.gluc==2 else 'bad' }}">
+          Level {{ data.gluc }}</div></div>
+      <div class="chip"><div class="chip-label">Smoking</div>
+        <div class="chip-value {{ 'bad' if data.smoke else 'good' }}">{{ 'Yes' if data.smoke else 'No' }}</div></div>
+      <div class="chip"><div class="chip-label">Alcohol</div>
+        <div class="chip-value {{ 'warn' if data.alco else 'good' }}">{{ 'Yes' if data.alco else 'No' }}</div></div>
+      <div class="chip"><div class="chip-label">Active</div>
+        <div class="chip-value {{ 'good' if data.active else 'warn' }}">{{ 'Yes' if data.active else 'No' }}</div></div>
+    </div>
+  </div>
+
+  <!-- ══ TIPS ══════════════════════════════════════════════════ -->
+  <div style="margin-bottom:20px;">
+    <div style="font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--slate);margin-bottom:12px;">
+      Personalised Health Recommendations
+    </div>
+    <div class="tips-grid">
+      {% for tip in tips %}
+      <div class="tip-card {{ tip.color }}">
+        <div class="tip-icon">{{ tip.icon }}</div>
+        <div class="tip-title">{{ tip.title }}</div>
+        <div class="tip-text">{{ tip.text }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="alert alert-info" style="font-size:0.81rem;">
+    ⚕ <strong>Disclaimer:</strong> HeartSense is an informational tool only. This result is not a substitute for professional medical diagnosis. Always consult a qualified doctor.
+  </div>
+
+</div>
+
+<!-- ══ SHAP TAB STYLES ════════════════════════════════════════ -->
+<style>
+.shap-tab {
+  background: var(--navy-3); border: 1px solid var(--border);
+  color: var(--slate); font-family: var(--font); font-size: 0.82rem;
+  font-weight: 600; padding: 8px 16px; border-radius: 9px;
+  cursor: pointer; transition: all 0.18s;
+}
+.shap-tab:hover { color: var(--white); border-color: rgba(255,255,255,0.15); }
+.shap-tab-active {
+  background: var(--red); border-color: var(--red);
+  color: var(--white);
+  box-shadow: 0 0 14px var(--red-glow);
+}
+</style>
+
+<!-- ══ SHAP JAVASCRIPT ════════════════════════════════════════ -->
+{% if shap_data and shap_data.features %}
+<script>
+const SHAP = {
+  features:    {{ shap_data.features    | tojson }},
+  rawFeatures: {{ shap_data.raw_features| tojson }},
+  values:      {{ shap_data.shap_values | tojson }},
+  inputVals:   {{ shap_data.input_values| tojson }},
+  base:        {{ shap_data.base_value  | tojson }},
+};
+
+const RED  = '#ef233c';
+const BLUE = '#3b82f6';
+const GRID = 'rgba(255,255,255,0.05)';
+const TICK = '#8b9ab0';
+const friendly = {
+  age:'Age (years)', gender:'Gender', height:'Height (cm)',
+  weight:'Weight (kg)', ap_hi:'Systolic BP', ap_lo:'Diastolic BP',
+  cholesterol:'Cholesterol Level', gluc:'Glucose Level',
+  smoke:'Smoking', alco:'Alcohol', active:'Physical Activity'
+};
+
+// ── Chart 1 : Waterfall ──────────────────────────────────────
+const waterfallCtx = document.getElementById('waterfallChart');
+const wColors = SHAP.values.map(v => v >= 0 ? RED : BLUE);
+new Chart(waterfallCtx, {
+  type: 'bar',
+  data: {
+    labels: SHAP.features,
+    datasets: [{
+      label: 'SHAP Value',
+      data:  SHAP.values,
+      backgroundColor: wColors,
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const v = ctx.parsed.x;
+            const dir = v > 0 ? '↑ Increases risk' : '↓ Reduces risk';
+            return ` SHAP: ${v.toFixed(4)}   ${dir}`;
+          },
+          afterLabel: (ctx) => {
+            const i   = ctx.dataIndex;
+            const raw = SHAP.rawFeatures[i];
+            const val = SHAP.inputVals[i];
+            const labels = {
+              gender: val==1?'Male':'Female',
+              smoke:  val?'Yes':'No',
+              alco:   val?'Yes':'No',
+              active: val?'Yes':'No',
+              cholesterol: ['','Normal','Above Normal','Well Above'][val]||val,
+              gluc:        ['','Normal','Above Normal','Well Above'][val]||val,
+            };
+            const display = labels[raw] !== undefined ? labels[raw] : val;
+            return ` Patient value: ${display}`;
+          }
+        },
+        backgroundColor: '#162032',
+        borderColor: 'rgba(255,255,255,0.08)',
+        borderWidth: 1,
+        titleColor: '#ffffff',
+        bodyColor: '#b8c4d0',
+        padding: 12,
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: GRID },
+        ticks: { color: TICK, font:{ size:11 } },
+        title: { display:true, text:'SHAP Value  (← reduces risk  |  increases risk →)', color: TICK, font:{size:11} }
+      },
+      y: {
+        grid: { display:false },
+        ticks: { color: '#b8c4d0', font:{ size:12 } }
+      }
+    }
+  }
+});
+
+// ── Chart 2 : Sorted Bar ─────────────────────────────────────
+const absVals = SHAP.values.map(v => Math.abs(v));
+const sorted  = SHAP.features.map((_,i)=>i)
+                  .sort((a,b)=>absVals[b]-absVals[a]);
+const sortedLabels = sorted.map(i=>SHAP.features[i]);
+const sortedVals   = sorted.map(i=>absVals[i]);
+const sortedColors = sorted.map(i=> SHAP.values[i]>=0 ? RED : BLUE);
+
+const barCtx = document.getElementById('barChart');
+new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: sortedLabels,
+    datasets:[{
+      label: '|SHAP| Impact',
+      data:  sortedVals,
+      backgroundColor: sortedColors,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display:false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const orig = SHAP.values[sorted[ctx.dataIndex]];
+            const dir  = orig>=0 ? '↑ Increases risk' : '↓ Reduces risk';
+            return ` Impact: ${ctx.parsed.x.toFixed(4)}   ${dir}`;
+          }
+        },
+        backgroundColor:'#162032', borderColor:'rgba(255,255,255,0.08)',
+        borderWidth:1, titleColor:'#fff', bodyColor:'#b8c4d0', padding:12
+      }
+    },
+    scales: {
+      x:{ beginAtZero:true, grid:{color:GRID}, ticks:{color:TICK,font:{size:11}},
+          title:{display:true, text:'Absolute SHAP Impact', color:TICK, font:{size:11}} },
+      y:{ grid:{display:false}, ticks:{color:'#b8c4d0', font:{size:12}} }
+    }
+  }
+});
+
+// ── Tab 3 : Breakdown Cards ──────────────────────────────────
+function buildBreakdown() {
+  const box = document.getElementById('breakdownCards');
+  if (box.children.length > 0) return;
+
+  const valLabels = {
+    gender:      v => v==1?'Male':'Female',
+    smoke:       v => v?'Yes':'No',
+    alco:        v => v?'Yes':'No',
+    active:      v => v?'Active':'Inactive',
+    cholesterol: v => ['','Normal','Above Normal','Well Above'][v]||v,
+    gluc:        v => ['','Normal','Above Normal','Well Above'][v]||v,
+  };
+
+  SHAP.features.forEach((feat, i) => {
+    const sv     = SHAP.values[i];
+    const raw    = SHAP.rawFeatures[i];
+    const inpVal = SHAP.inputVals[i];
+    const isRisk = sv > 0;
+    const color  = isRisk ? '#ef233c' : '#3b82f6';
+    const bg     = isRisk ? 'rgba(239,35,60,0.07)' : 'rgba(59,130,246,0.07)';
+    const border = isRisk ? 'rgba(239,35,60,0.25)' : 'rgba(59,130,246,0.2)';
+    const arrow  = isRisk ? '↑' : '↓';
+    const effect = isRisk ? 'Increases Risk' : 'Reduces Risk';
+    const dispVal= valLabels[raw] ? valLabels[raw](inpVal) : inpVal;
+
+    const card = document.createElement('div');
+    card.style.cssText = `background:${bg};border:1px solid ${border};
+      border-radius:12px;padding:16px;`;
+    card.innerHTML = `
+      <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:var(--white);">${feat}</div>
+      <div style="font-size:1.6rem;font-family:var(--serif);color:${color};line-height:1;margin-bottom:4px;">
+        ${arrow} ${Math.abs(sv).toFixed(4)}
+      </div>
+      <div style="font-size:0.76rem;color:${color};font-weight:600;margin-bottom:8px;">${effect}</div>
+      <div style="font-size:0.78rem;color:var(--slate);">
+        Your value: <strong style="color:var(--white);">${dispVal}</strong>
+      </div>
+    `;
+    box.appendChild(card);
+  });
+}
+
+// ── Tab switcher ─────────────────────────────────────────────
+function showTab(name) {
+  ['waterfall','bar','breakdown'].forEach(t => {
+    document.getElementById('view-'+t).style.display  = t===name ? 'block' : 'none';
+    document.getElementById('tab-'+t).className       =
+      'shap-tab' + (t===name ? ' shap-tab-active' : '');
+  });
+  if (name === 'breakdown') buildBreakdown();
+}
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-logo">♥</div>
+    <div class="auth-title">Create account</div>
+    <div class="auth-sub">Start tracking your cardiovascular health</div>
+
+    {% if error %}
+    <div class="auth-error">⚠ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/register">
+      <div class="auth-input-group">
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="John Doe"
+               value="{{ request.form.get('name','') }}" required style="width:100%;">
+      </div>
+      <div class="auth-input-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="you@example.com"
+               value="{{ request.form.get('email','') }}" required style="width:100%;">
+      </div>
+      <div class="auth-input-group">
+        <label>Password <span style="color:var(--slate);font-weight:400;">(min. 6 characters)</span></label>
+        <input type="password" name="password" placeholder="Create a strong password"
+               required style="width:100%;">
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;padding:13px;font-size:0.95rem;margin-top:6px;">
+        Create Account →
+      </button>
+    </form>
+
+    <div style="margin-top:16px;" class="alert alert-info" style="font-size:0.8rem;">
+      🔒 Your data is stored locally on this server. No data is shared with third parties.
+    </div>
+
+    <div class="auth-footer">
+      Already have an account? <a href="/login">Log in</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

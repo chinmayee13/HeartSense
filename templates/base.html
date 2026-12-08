@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b1622">
+  <title>HeartSense — Cardiovascular Risk Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="/">
+      <div class="nav-logo">♥</div>HeartSense
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="nav-links" id="navLinks">
+      <a href="/" class="nav-link {% if request.path=='/' %}active{% endif %}">Home</a>
+      <a href="/health-check" class="nav-link {% if request.path=='/health-check' %}active{% endif %}">Quick Check</a>
+      <a href="/models"   class="nav-link {% if request.path=='/models' %}active{% endif %}">Models</a>
+      <a href="/features" class="nav-link {% if request.path=='/features' %}active{% endif %}">Insights</a>
+
+      {% if session.get('user_id') %}
+        <a href="/dashboard"  class="nav-link {% if request.path=='/dashboard' %}active{% endif %}">📊 Dashboard</a>
+        <a href="/whatif-page" class="nav-link {% if request.path=='/whatif-page' %}active{% endif %}">🔬 Simulator</a>
+        <a href="/predict" class="nav-cta">Predict →</a>
+        <div class="nav-user">
+          <div class="nav-avatar">{{ session.user_name[0].upper() }}</div>
+          <div>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--white);">{{ session.user_name }}</div>
+            <a href="/logout" style="font-size:0.7rem;color:var(--slate);text-decoration:none;">Log out</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="/login"    class="nav-link">Log In</a>
+        <a href="/register" class="nav-cta">Sign Up →</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=True) %}
+  {% if messages %}
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <strong>HeartSense</strong> — AI-Powered Cardiovascular Risk Prediction<br>
+  <span style="font-size:0.76rem;margin-top:4px;display:block;color:var(--slate);">
+    Results are for informational purposes only · Always consult a qualified doctor
+  </span>
+</footer>
+
+<script>
+  const toggle = document.getElementById('navToggle');
+  const links  = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    toggle.classList.toggle('open');
+    links.classList.toggle('open');
+    document.body.style.overflow = links.classList.contains('open') ? 'hidden' : '';
+  });
+  links.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      toggle.classList.remove('open');
+      links.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+</script>
+
+</body>
+</html>

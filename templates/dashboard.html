@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page">
+
+  <div class="page-header">
+    <div class="page-eyebrow">Your account</div>
+    <div class="page-title">Welcome, {{ user.name }} 👋</div>
+    <div class="page-sub">Your complete prediction history and health trends</div>
+  </div>
+
+  <!-- STATS -->
+  <div style="class="dash-stats-grid";margin-bottom:32px;">
+    <div class="dash-stat">
+      <div class="dash-stat-num" style="color:var(--white);">{{ total }}</div>
+      <div class="dash-stat-label">Total Predictions</div>
+    </div>
+    <div class="dash-stat">
+      <div class="dash-stat-num" style="color:var(--red);">{{ high }}</div>
+      <div class="dash-stat-label">High Risk Results</div>
+    </div>
+    <div class="dash-stat">
+      <div class="dash-stat-num" style="color:var(--green);">{{ low }}</div>
+      <div class="dash-stat-label">Low Risk Results</div>
+    </div>
+    <div class="dash-stat">
+      <div class="dash-stat-num"
+           style="color:{% if avg_score>=70 %}var(--green){% elif avg_score>=45 %}var(--amber){% else %}var(--red){% endif %};">
+        {{ avg_score }}
+      </div>
+      <div class="dash-stat-label">Avg Health Score</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="dash-charts">
+    <div class="card">
+      <div class="card-title">Risk Distribution</div>
+      {% if total > 0 %}
+      <canvas id="riskPie" height="200"></canvas>
+      {% else %}
+      <div style="text-align:center;color:var(--slate);padding:40px 0;font-size:0.88rem;">
+        No predictions yet.<br>
+        <a href="/predict" style="color:var(--red);">Make your first →</a>
+      </div>
+      {% endif %}
+    </div>
+    <div class="card">
+      <div class="card-title">Health Score Over Time</div>
+      {% if total > 0 %}
+      <canvas id="scoreLine" height="200"></canvas>
+      {% else %}
+      <div style="text-align:center;color:var(--slate);padding:40px 0;font-size:0.88rem;">
+        Complete a prediction to see your trend.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- HISTORY TABLE -->
+  <div class="card">
+    <div class="card-title">Prediction History</div>
+    {% if history %}
+    <div style="overflow-x:auto;">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Patient</th>
+            <th>Age</th>
+            <th>BMI</th>
+            <th>BP</th>
+            <th>Health Score</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+          <tr>
+            <td style="color:var(--slate);font-size:0.8rem;">{{ h.created_at[:16] }}</td>
+            <td style="font-weight:600;">{{ h.patient_name or '—' }}</td>
+            <td>{{ h.age|int }}</td>
+            <td>
+              <span style="font-weight:600;color:{% if h.bmi < 18.5 or h.bmi >= 30 %}var(--red){% elif h.bmi >= 25 %}var(--amber){% else %}var(--green){% endif %};">
+                {{ h.bmi }}
+              </span>
+            </td>
+            <td style="font-size:0.85rem;">{{ h.ap_hi|int }}/{{ h.ap_lo|int }}</td>
+            <td>
+              <span style="font-weight:700;color:{% if h.health_score>=70 %}var(--green){% elif h.health_score>=45 %}var(--amber){% else %}var(--red){% endif %};">
+                {{ h.health_score }}/100
+              </span>
+            </td>
+            <td>
+              <span class="risk-pill {{ 'high' if 'High' in h.overall_result else 'low' }}"
+                    style="font-size:0.75rem;padding:3px 9px;">
+                {% if 'High' in h.overall_result %}⚠ High Risk{% else %}✅ Low Risk{% endif %}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--slate);">
+      No predictions yet.
+      <a href="/predict" style="color:var(--red);font-weight:600;display:block;margin-top:8px;">
+        Start your first prediction →
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="text-align:center;margin-top:24px;">
+    <a href="/predict" class="btn-primary">+ New Prediction</a>
+  </div>
+
+</div>
+
+{% if total > 0 %}
+<script>
+const high   = {{ high }};
+const low    = {{ low }};
+const scores = {{ history | map(attribute='health_score') | list | tojson }};
+const dates  = {{ history | map(attribute='created_at')   | list | tojson }};
+
+new Chart(document.getElementById('riskPie'),{
+  type:'doughnut',
+  data:{
+    labels:['High Risk','Low Risk'],
+    datasets:[{ data:[high,low],
+      backgroundColor:['rgba(239,35,60,0.8)','rgba(34,197,94,0.7)'],
+      borderWidth:0 }]
+  },
+  options:{
+    cutout:'65%',
+    plugins:{ legend:{ labels:{ color:'#8b9ab0', font:{size:11} } } }
+  }
+});
+
+new Chart(document.getElementById('scoreLine'),{
+  type:'line',
+  data:{
+    labels: dates.map(d=>d.slice(0,10)).reverse(),
+    datasets:[{ label:'Health Score',
+      data: scores.slice().reverse(),
+      borderColor:'#ef233c', backgroundColor:'rgba(239,35,60,0.08)',
+      borderWidth:2, pointRadius:4, pointBackgroundColor:'#ef233c',
+      tension:0.3, fill:true }]
+  },
+  options:{
+    scales:{
+      y:{ min:0, max:100, grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#8b9ab0'} },
+      x:{ grid:{display:false}, ticks:{color:'#8b9ab0', maxTicksLimit:6} }
+    },
+    plugins:{ legend:{display:false} }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-sm">
+
+  <div class="page-header">
+    <div class="page-eyebrow">No numbers needed</div>
+    <div class="page-title">Quick Heart Health Check</div>
+    <div class="page-sub">Answer 10 simple Yes/No questions for an instant heart health signal — no measurements required.</div>
+  </div>
+
+  <div class="card" id="quizCard">
+    <div id="quizContent">
+      <!-- JS renders this -->
+    </div>
+  </div>
+
+  <div id="resultBox" style="display:none;margin-top:24px;">
+    <div id="resultCard" class="verdict-card"></div>
+    <div class="tips-grid" id="quickTips" style="margin-top:16px;"></div>
+    <div style="text-align:center;margin-top:24px;">
+      <a href="/predict" class="btn-primary">Get Full ML Prediction →</a>
+      <button onclick="restart()" class="btn-ghost" style="margin-left:12px;border:none;cursor:pointer;">↺ Restart</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  { q: "Are you aged 45 or older?",               risk: 2, tip: "Age over 45 is a key CVD risk factor." },
+  { q: "Do you smoke or have you smoked recently?", risk: 3, tip: "Smoking significantly increases heart disease risk. Consider quitting." },
+  { q: "Do you have high blood pressure (told by a doctor)?", risk: 3, tip: "Manage BP with medication, reduced salt, and exercise." },
+  { q: "Do you have high cholesterol?",             risk: 2, tip: "Diet changes and medication can lower cholesterol effectively." },
+  { q: "Are you overweight or obese?",              risk: 2, tip: "Even small weight loss (5–10%) can reduce heart risk significantly." },
+  { q: "Do you have diabetes or pre-diabetes?",     risk: 3, tip: "Diabetes greatly increases CVD risk — keep blood sugar controlled." },
+  { q: "Do you rarely exercise (less than 30 min/day)?", risk: 2, tip: "30 minutes of moderate activity 5 days a week reduces risk by 35%." },
+  { q: "Do you drink alcohol regularly?",           risk: 1, tip: "Limit alcohol to reduce blood pressure and heart strain." },
+  { q: "Do you often feel stressed or anxious?",    risk: 1, tip: "Chronic stress raises cortisol, which increases heart disease risk." },
+  { q: "Does heart disease run in your family?",    risk: 2, tip: "Family history means more frequent checkups are recommended." },
+];
+
+let current = 0, score = 0, yesQuestions = [];
+
+function render() {
+  if (current >= questions.length) { showResult(); return; }
+  const q = questions[current];
+  document.getElementById('quizContent').innerHTML = `
+    <div style="margin-bottom:8px;">
+      <div style="font-size:0.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--slate);">
+        Question ${current+1} of ${questions.length}
+      </div>
+      <div style="height:4px;background:var(--navy-3);border-radius:2px;margin:8px 0 20px;">
+        <div style="height:100%;width:${((current)/questions.length)*100}%;background:var(--red);border-radius:2px;transition:width 0.3s;"></div>
+      </div>
+    </div>
+    <div style="font-family:'Instrument Serif',serif;font-size:1.4rem;margin-bottom:28px;line-height:1.3;">${q.q}</div>
+    <div style="display:flex;gap:12px;">
+      <button onclick="answer(true)"
+        style="flex:1;background:rgba(239,35,60,0.1);border:1px solid rgba(239,35,60,0.3);
+               color:#fca5a5;font-family:var(--font);font-weight:700;font-size:1rem;
+               padding:14px;border-radius:12px;cursor:pointer;transition:all 0.18s;"
+        onmouseover="this.style.background='rgba(239,35,60,0.2)'"
+        onmouseout="this.style.background='rgba(239,35,60,0.1)'">
+        Yes
+      </button>
+      <button onclick="answer(false)"
+        style="flex:1;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);
+               color:#86efac;font-family:var(--font);font-weight:700;font-size:1rem;
+               padding:14px;border-radius:12px;cursor:pointer;transition:all 0.18s;"
+        onmouseover="this.style.background='rgba(34,197,94,0.2)'"
+        onmouseout="this.style.background='rgba(34,197,94,0.1)'">
+        No
+      </button>
+    </div>`;
+}
+
+function answer(yes) {
+  if (yes) { score += questions[current].risk; yesQuestions.push(questions[current]); }
+  current++;
+  render();
+}
+
+function showResult() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.getElementById('resultBox').style.display = 'block';
+  const maxScore = questions.reduce((a,q) => a+q.risk, 0);
+  const pct = score / maxScore;
+  let level, cls, msg;
+  if (pct < 0.25)      { level="Low Risk";    cls="verdict-low";  msg="Your responses suggest a low risk profile. Keep up healthy habits and schedule regular checkups."; }
+  else if (pct < 0.55) { level="Moderate Risk"; cls="verdict-high"; msg="Some risk factors are present. Consider lifestyle changes and consult your doctor for a full assessment."; }
+  else                 { level="High Risk";    cls="verdict-high"; msg="Multiple significant risk factors identified. A medical evaluation is strongly recommended."; }
+
+  document.getElementById('resultCard').className = `verdict-card ${cls}`;
+  document.getElementById('resultCard').innerHTML = `
+    <div>
+      <div class="verdict-label">Quick Check Result</div>
+      <div class="verdict-text ${pct >= 0.25 ? 'high':'low'}">${pct>=0.25?'⚠':'✅'} ${level}</div>
+      <div style="color:var(--slate);font-size:0.88rem;margin-top:6px;">${msg}</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-family:'Instrument Serif',serif;font-size:2.5rem;color:${pct<0.25?'#22c55e':pct<0.55?'#f59e0b':'#ef233c'}">
+        ${Math.round(pct*100)}%
+      </div>
+      <div style="font-size:0.78rem;color:var(--slate);">risk score</div>
+    </div>`;
+
+  const tipsBox = document.getElementById('quickTips');
+  const colors = ['red','amber','green','blue'];
+  tipsBox.innerHTML = yesQuestions.slice(0,4).map((q,i) =>
+    `<div class="tip-card ${colors[i%4]}">
+      <div class="tip-icon">💡</div>
+      <div class="tip-title">Action needed</div>
+      <div class="tip-text">${q.tip}</div>
+    </div>`
+  ).join('');
+}
+
+function restart() {
+  current=0; score=0; yesQuestions=[];
+  document.getElementById('quizCard').style.display='block';
+  document.getElementById('resultBox').style.display='none';
+  render();
+}
+
+render();
+</script>
+{% endblock %}

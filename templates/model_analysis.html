@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page">
+  <div class="page-header">
+    <div class="page-eyebrow">Transparency</div>
+    <div class="page-title">Model Performance</div>
+    <div class="page-sub">How the prediction model was evaluated and selected</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+    <div class="card">
+      <div class="card-title">Accuracy & ROC-AUC Comparison</div>
+      <canvas id="barChart" height="240"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Best Model — Performance Overview</div>
+      <canvas id="radarChart" height="240"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title">Evaluation Metrics</div>
+    <div class="metrics-table-wrap">
+      <table class="metrics-table">
+        <thead>
+          <tr>
+            <th>Algorithm</th><th>Accuracy</th><th>Precision</th>
+            <th>Recall</th><th>F1-Score</th><th>ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, m in metrics.items() %}
+          <tr {% if name==best_model %}class="best"{% endif %}>
+            <td>{% if name==best_model %}<strong>★ {{ name }}</strong>{% else %}{{ name }}{% endif %}</td>
+            {% for key in ['accuracy','precision','recall','f1','roc_auc'] %}
+            <td>
+              <div class="bar-cell">
+                <span style="min-width:46px;">{{ m[key] }}%</span>
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:{{ m[key] }}%"></div></div>
+              </div>
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:0.78rem;color:var(--slate);margin-top:10px;">
+      ★ Best algorithm selected by highest ROC-AUC and used for all predictions.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">How the Model Works</div>
+    <ul style="font-size:0.87rem;color:var(--slate);line-height:2.4;list-style:none;padding:0;">
+      <li>🎯 <strong style="color:var(--white);">Goal:</strong> Predict whether a patient has cardiovascular disease risk (Yes / No)</li>
+      <li>📊 <strong style="color:var(--white);">Inputs:</strong> Age, gender, height, weight, blood pressure, cholesterol, glucose, smoking, alcohol, physical activity</li>
+      <li>🔍 <strong style="color:var(--white);">Explainability:</strong> SHAP values show exactly which factors drove each individual prediction</li>
+      <li>✅ <strong style="color:var(--white);">Selected model:</strong> {{ best_model }} — best overall performance across all metrics</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+const metrics = {{ metrics | tojson | safe }};
+const best    = "{{ best_model }}";
+const names   = Object.keys(metrics);
+const clrs    = {
+  'Logistic Regression': 'rgba(59,130,246,0.8)',
+  'Random Forest':       'rgba(34,197,94,0.8)',
+  'XGBoost':             'rgba(239,35,60,0.85)'
+};
+
+new Chart(document.getElementById('barChart'),{
+  type:'bar',
+  data:{
+    labels: names,
+    datasets:[
+      { label:'Accuracy (%)',  data: names.map(n=>metrics[n].accuracy),
+        backgroundColor: names.map(n=>clrs[n]||'rgba(239,35,60,0.8)'), borderRadius:6 },
+      { label:'ROC-AUC (%)', data: names.map(n=>metrics[n].roc_auc),
+        backgroundColor: names.map(n=>(clrs[n]||'rgba(239,35,60,0.8)').replace(/[\d.]+\)$/,'0.35)')),
+        borderRadius:6 }
+    ]
+  },
+  options:{
+    scales:{
+      y:{ min:60, max:100, grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#8b9ab0'} },
+      x:{ grid:{display:false}, ticks:{color:'#8b9ab0'} }
+    },
+    plugins:{ legend:{ labels:{color:'#8b9ab0',font:{size:11}} } }
+  }
+});
+
+const bm = metrics[best] || Object.values(metrics)[0];
+new Chart(document.getElementById('radarChart'),{
+  type:'radar',
+  data:{
+    labels:['Accuracy','Precision','Recall','F1','ROC-AUC'],
+    datasets:[{ label: best,
+      data:[bm.accuracy,bm.precision,bm.recall,bm.f1,bm.roc_auc],
+      backgroundColor:'rgba(239,35,60,0.15)',
+      borderColor:'#ef233c', pointBackgroundColor:'#ef233c', borderWidth:2
+    }]
+  },
+  options:{
+    scales:{ r:{ min:60, max:100,
+      grid:{color:'rgba(255,255,255,0.07)'},
+      angleLines:{color:'rgba(255,255,255,0.07)'},
+      pointLabels:{color:'#8b9ab0',font:{size:11}},
+      ticks:{display:false}
+    }},
+    plugins:{ legend:{ labels:{color:'#8b9ab0'} }}
+  }
+});
+</script>
+{% endblock %}

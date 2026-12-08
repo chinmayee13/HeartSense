@@ -1,0 +1,35 @@
+@"
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets
+.env
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Datasets
+dataset/
+
+# Generated reports and charts
+*.pdf
+static/charts/*
+!static/charts/.gitkeep
+static/reports/*
+!static/reports/.gitkeep
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+"@ | Set-Content -Path .gitignore -Encoding utf8

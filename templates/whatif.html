@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-md">
+
+  <div class="page-header">
+    <div class="page-eyebrow">Interactive Simulation</div>
+    <div class="page-title">What If Simulator</div>
+    <div class="page-sub">
+      Change any health factor below and instantly see how your cardiovascular risk changes.
+      This shows you exactly what lifestyle improvements will help the most.
+    </div>
+  </div>
+
+  <!-- Current baseline -->
+  <div class="card" style="margin-bottom:24px;border-left:4px solid
+    {% if base_result==1 %}var(--red){% else %}var(--green){% endif %}">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="card-title">{{ name }}'s Current Risk</div>
+        <div style="font-family:var(--serif);font-size:1.8rem;
+          color:{% if base_result==1 %}var(--red){% else %}var(--green){% endif %};">
+          {% if base_result==1 %}⚠ High Risk{% else %}✅ Low Risk{% endif %}
+        </div>
+        <div style="color:var(--slate);font-size:0.85rem;margin-top:4px;">
+          Risk probability: <strong style="color:var(--white);">{{ base_pct }}%</strong>
+        </div>
+      </div>
+      <!-- Animated risk gauge -->
+      <div style="text-align:center;">
+        <div id="baseGauge" style="font-family:var(--serif);font-size:3.5rem;
+          color:{% if base_pct > 60 %}var(--red){% elif base_pct > 40 %}var(--amber){% else %}var(--green){% endif %};">
+          {{ base_pct }}%
+        </div>
+        <div style="font-size:0.75rem;color:var(--slate);">Current Risk Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+
+    <!-- LEFT: Sliders -->
+    <div>
+      <div class="card">
+        <div class="card-title">Adjust Health Factors</div>
+        <div style="font-size:0.8rem;color:var(--slate);margin-bottom:20px;">
+          Move the sliders to simulate lifestyle or health changes.
+        </div>
+
+        <!-- Age -->
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Age</span>
+            <span id="val-age" class="slider-val">{{ data.age|int }} yrs</span>
+          </div>
+          <input type="range" id="sl-age" class="cvd-slider"
+            min="18" max="100" step="1" value="{{ data.age|int }}">
+        </div>
+
+        <!-- Systolic BP -->
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Systolic BP (ap_hi)</span>
+            <span id="val-ap_hi" class="slider-val">{{ data.ap_hi|int }} mmHg</span>
+          </div>
+          <input type="range" id="sl-ap_hi" class="cvd-slider"
+            min="80" max="220" step="1" value="{{ data.ap_hi|int }}">
+          <div class="slider-hint">Normal: &lt;120 · Elevated: 120–129 · High: 130+</div>
+        </div>
+
+        <!-- Diastolic BP -->
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Diastolic BP (ap_lo)</span>
+            <span id="val-ap_lo" class="slider-val">{{ data.ap_lo|int }} mmHg</span>
+          </div>
+          <input type="range" id="sl-ap_lo" class="cvd-slider"
+            min="40" max="140" step="1" value="{{ data.ap_lo|int }}">
+          <div class="slider-hint">Normal: &lt;80 · High: 80+</div>
+        </div>
+
+        <!-- Weight -->
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Weight (kg)</span>
+            <span id="val-weight" class="slider-val">{{ data.weight }} kg</span>
+          </div>
+          <input type="range" id="sl-weight" class="cvd-slider"
+            min="40" max="200" step="0.5" value="{{ data.weight }}">
+        </div>
+
+        <!-- Cholesterol -->
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Cholesterol Level</span>
+            <span id="val-cholesterol" class="slider-val"></span>
+          </div>
+          <input type="range" id="sl-cholesterol" class="cvd-slider"
+            min="1" max="3" step="1" value="{{ data.cholesterol }}">
+          <div class="slider-hint">1=Normal · 2=Above Normal · 3=Well Above Normal</div>
+        </div>
+
+        <!-- Glucose -->
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Glucose Level</span>
+            <span id="val-gluc" class="slider-val"></span>
+          </div>
+          <input type="range" id="sl-gluc" class="cvd-slider"
+            min="1" max="3" step="1" value="{{ data.gluc }}">
+          <div class="slider-hint">1=Normal · 2=Above Normal · 3=Well Above Normal</div>
+        </div>
+
+        <!-- Toggles -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;">
+          <div>
+            <div style="font-size:0.76rem;color:var(--slate-light);margin-bottom:6px;font-weight:600;">Smoking</div>
+            <button id="tog-smoke" onclick="toggle('smoke')"
+              class="toggle-btn {{ 'toggle-on' if data.smoke else 'toggle-off' }}"
+              data-val="{{ data.smoke }}">
+              {{ '🚬 Yes' if data.smoke else '✅ No' }}
+            </button>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:var(--slate-light);margin-bottom:6px;font-weight:600;">Alcohol</div>
+            <button id="tog-alco" onclick="toggle('alco')"
+              class="toggle-btn {{ 'toggle-on' if data.alco else 'toggle-off' }}"
+              data-val="{{ data.alco }}">
+              {{ '🍷 Yes' if data.alco else '✅ No' }}
+            </button>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:var(--slate-light);margin-bottom:6px;font-weight:600;">Active</div>
+            <button id="tog-active" onclick="toggle('active')"
+              class="toggle-btn {{ 'toggle-on' if data.active else 'toggle-off' }}"
+              data-val="{{ data.active }}">
+              {{ '🏃 Yes' if data.active else '❌ No' }}
+            </button>
+          </div>
+        </div>
+
+        <button onclick="resetAll()" class="btn-ghost"
+          style="width:100%;margin-top:18px;font-size:0.85rem;">
+          ↺ Reset to Original Values
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Live result -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Live Risk Display -->
+      <div class="card" style="text-align:center;" id="liveCard">
+        <div class="card-title">Simulated Risk</div>
+        <div id="liveRisk" style="font-family:var(--serif);font-size:3rem;
+          font-style:italic;margin-bottom:6px;transition:color 0.4s;">—</div>
+        <div id="liveLabel" style="font-size:0.88rem;color:var(--slate);margin-bottom:14px;">
+          Adjust a slider to simulate
+        </div>
+        <!-- Progress bar -->
+        <div style="height:10px;background:var(--navy-3);border-radius:5px;overflow:hidden;margin-bottom:8px;">
+          <div id="livePct" style="height:100%;border-radius:5px;width:0%;
+            background:var(--red);transition:width 0.5s ease,background 0.4s;"></div>
+        </div>
+        <div id="livePctText" style="font-size:0.8rem;color:var(--slate);">—</div>
+      </div>
+
+      <!-- Delta card -->
+      <div class="card" id="deltaCard" style="display:none;">
+        <div class="card-title">Change from Original</div>
+        <div id="deltaDisplay" style="font-family:var(--serif);font-size:2.2rem;margin-bottom:6px;"></div>
+        <div id="deltaMsg"   style="font-size:0.85rem;color:var(--slate);"></div>
+      </div>
+
+      <!-- What changed -->
+      <div class="card" id="changesCard" style="display:none;">
+        <div class="card-title">What You Changed</div>
+        <div id="changesList" style="font-size:0.85rem;"></div>
+      </div>
+
+      <!-- Insight -->
+      <div class="card" id="insightCard" style="display:none;background:var(--navy-3);">
+        <div class="card-title">💡 Key Insight</div>
+        <div id="insightText" style="font-size:0.86rem;color:var(--slate-light);line-height:1.6;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:24px;">
+    <a href="/predict" class="btn-ghost">← Back to Prediction</a>
+    <a href="/dashboard" class="btn-ghost" style="margin-left:12px;">📊 Dashboard</a>
+  </div>
+
+</div>
+
+<style>
+.slider-group { margin-bottom:20px; }
+.slider-label {
+  display:flex; justify-content:space-between;
+  font-size:0.8rem; font-weight:600; color:var(--slate-light);
+  margin-bottom:6px;
+}
+.slider-val { color:var(--white); font-weight:700; }
+.slider-hint { font-size:0.72rem; color:var(--slate); margin-top:3px; }
+
+.cvd-slider {
+  width:100%; height:6px; border-radius:3px;
+  -webkit-appearance:none; appearance:none;
+  background:var(--navy-4); cursor:pointer; outline:none;
+}
+.cvd-slider::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none;
+  width:18px; height:18px; border-radius:50%;
+  background:var(--red); border:2px solid var(--white);
+  box-shadow:0 0 8px var(--red-glow); cursor:pointer;
+  transition:transform 0.15s;
+}
+.cvd-slider::-webkit-slider-thumb:hover { transform:scale(1.2); }
+.cvd-slider::-moz-range-thumb {
+  width:16px; height:16px; border-radius:50%;
+  background:var(--red); border:2px solid var(--white);
+  cursor:pointer;
+}
+
+.toggle-btn {
+  width:100%; padding:9px 6px; border-radius:9px;
+  border:1px solid var(--border); font-family:var(--font);
+  font-size:0.82rem; font-weight:700; cursor:pointer;
+  transition:all 0.18s;
+}
+.toggle-on  { background:rgba(239,35,60,0.15); border-color:rgba(239,35,60,0.4); color:#fca5a5; }
+.toggle-off { background:rgba(34,197,94,0.12); border-color:rgba(34,197,94,0.3); color:#86efac; }
+</style>
+
+<script>
+const BASE = {
+  age:         {{ data.age }},
+  gender:      {{ data.gender }},
+  height:      {{ data.height }},
+  weight:      {{ data.weight }},
+  ap_hi:       {{ data.ap_hi }},
+  ap_lo:       {{ data.ap_lo }},
+  cholesterol: {{ data.cholesterol }},
+  gluc:        {{ data.gluc }},
+  smoke:       {{ data.smoke }},
+  alco:        {{ data.alco }},
+  active:      {{ data.active }},
+};
+const BASE_PCT = {{ base_pct }};
+
+let current = {...BASE};
+let debounceTimer = null;
+
+const cholLabels = {1:'Normal',2:'Above Normal',3:'Well Above'};
+const glucLabels  = {1:'Normal',2:'Above Normal',3:'Well Above'};
+
+// Initialise display values
+document.getElementById('val-cholesterol').textContent = cholLabels[current.cholesterol];
+document.getElementById('val-gluc').textContent        = glucLabels[current.gluc];
+
+// Wire sliders
+['age','ap_hi','ap_lo','weight'].forEach(key => {
+  const sl = document.getElementById('sl-'+key);
+  sl.addEventListener('input', () => {
+    current[key] = parseFloat(sl.value);
+    const unit = key==='age'?' yrs':key==='weight'?' kg':' mmHg';
+    document.getElementById('val-'+key).textContent = sl.value + unit;
+    schedulePredict();
+  });
+});
+
+document.getElementById('sl-cholesterol').addEventListener('input', e => {
+  current.cholesterol = parseInt(e.target.value);
+  document.getElementById('val-cholesterol').textContent = cholLabels[current.cholesterol];
+  schedulePredict();
+});
+document.getElementById('sl-gluc').addEventListener('input', e => {
+  current.gluc = parseInt(e.target.value);
+  document.getElementById('val-gluc').textContent = glucLabels[current.gluc];
+  schedulePredict();
+});
+
+function toggle(key) {
+  const btn = document.getElementById('tog-'+key);
+  current[key] = current[key] ? 0 : 1;
+  if (key==='smoke') btn.textContent = current[key] ? '🚬 Yes' : '✅ No';
+  if (key==='alco')  btn.textContent = current[key] ? '🍷 Yes' : '✅ No';
+  if (key==='active')btn.textContent = current[key] ? '🏃 Yes' : '❌ No';
+  btn.className = 'toggle-btn ' + (current[key] ? 'toggle-on' : 'toggle-off');
+  schedulePredict();
+}
+
+function resetAll() {
+  current = {...BASE};
+  ['age','ap_hi','ap_lo','weight','cholesterol','gluc'].forEach(k => {
+    document.getElementById('sl-'+k).value = BASE[k];
+  });
+  document.getElementById('val-age').textContent         = BASE.age + ' yrs';
+  document.getElementById('val-ap_hi').textContent       = BASE.ap_hi + ' mmHg';
+  document.getElementById('val-ap_lo').textContent       = BASE.ap_lo + ' mmHg';
+  document.getElementById('val-weight').textContent      = BASE.weight + ' kg';
+  document.getElementById('val-cholesterol').textContent = cholLabels[BASE.cholesterol];
+  document.getElementById('val-gluc').textContent        = glucLabels[BASE.gluc];
+  ['smoke','alco','active'].forEach(k => {
+    current[k] = BASE[k];
+    const btn = document.getElementById('tog-'+k);
+    if (k==='smoke')  btn.textContent = BASE[k] ? '🚬 Yes' : '✅ No';
+    if (k==='alco')   btn.textContent = BASE[k] ? '🍷 Yes' : '✅ No';
+    if (k==='active') btn.textContent = BASE[k] ? '🏃 Yes' : '❌ No';
+    btn.className = 'toggle-btn ' + (BASE[k] ? 'toggle-on' : 'toggle-off');
+  });
+  document.getElementById('liveRisk').textContent = '—';
+  document.getElementById('liveLabel').textContent= 'Adjust a slider to simulate';
+  document.getElementById('livePct').style.width  = '0%';
+  document.getElementById('livePctText').textContent = '—';
+  document.getElementById('deltaCard').style.display   = 'none';
+  document.getElementById('changesCard').style.display = 'none';
+  document.getElementById('insightCard').style.display = 'none';
+}
+
+function schedulePredict() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(runPredict, 300);
+}
+
+async function runPredict() {
+  try {
+    const res  = await fetch('/whatif', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(current)
+    });
+    const data = await res.json();
+    updateUI(data.result, data.pct);
+  } catch(e) {
+    console.error('Predict error:', e);
+  }
+}
+
+function updateUI(result, pct) {
+  const isHigh   = result === 1;
+  const color    = pct > 60 ? '#ef233c' : pct > 40 ? '#f59e0b' : '#22c55e';
+  const bgColor  = pct > 60
+    ? 'linear-gradient(90deg,#f59e0b,#ef233c)'
+    : pct > 40 ? 'linear-gradient(90deg,#22c55e,#f59e0b)'
+    : '#22c55e';
+
+  document.getElementById('liveRisk').textContent  = pct + '%';
+  document.getElementById('liveRisk').style.color  = color;
+  document.getElementById('liveLabel').textContent = isHigh ? '⚠ High Risk' : '✅ Low Risk';
+  document.getElementById('livePct').style.width      = pct + '%';
+  document.getElementById('livePct').style.background = bgColor;
+  document.getElementById('livePctText').textContent  = `Risk probability: ${pct}%`;
+
+  // Delta
+  const delta   = pct - BASE_PCT;
+  const deltaEl = document.getElementById('deltaDisplay');
+  const msgEl   = document.getElementById('deltaMsg');
+  deltaEl.textContent = (delta > 0 ? '+' : '') + delta.toFixed(1) + '%';
+  deltaEl.style.color = delta > 0 ? '#ef233c' : '#22c55e';
+  msgEl.textContent   = delta > 0
+    ? 'Risk increased compared to original'
+    : delta < 0 ? 'Risk reduced compared to original ✓'
+    : 'No change from original';
+  document.getElementById('deltaCard').style.display = 'block';
+
+  // What changed
+  const changes = [];
+  const fmt = {
+    age: v => v+' yrs', ap_hi: v => v+' mmHg', ap_lo: v => v+' mmHg',
+    weight: v => v+' kg',
+    cholesterol: v => cholLabels[v], gluc: v => glucLabels[v],
+    smoke: v => v?'Yes':'No', alco: v => v?'Yes':'No', active: v => v?'Yes':'No',
+  };
+  const names = {
+    age:'Age', ap_hi:'Systolic BP', ap_lo:'Diastolic BP',
+    weight:'Weight', cholesterol:'Cholesterol', gluc:'Glucose',
+    smoke:'Smoking', alco:'Alcohol', active:'Physical Activity'
+  };
+  Object.keys(names).forEach(k => {
+    if (current[k] !== BASE[k]) {
+      changes.push(`<div style="display:flex;justify-content:space-between;
+        padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">
+        <span style="color:var(--slate-light);">${names[k]}</span>
+        <span>
+          <span style="color:var(--slate);text-decoration:line-through;">${fmt[k](BASE[k])}</span>
+          <span style="color:var(--white);margin-left:8px;">→ ${fmt[k](current[k])}</span>
+        </span>
+      </div>`);
+    }
+  });
+  if (changes.length > 0) {
+    document.getElementById('changesList').innerHTML = changes.join('');
+    document.getElementById('changesCard').style.display = 'block';
+  } else {
+    document.getElementById('changesCard').style.display = 'none';
+  }
+
+  // Key insight
+  const insight = generateInsight(delta, pct);
+  document.getElementById('insightText').textContent = insight;
+  document.getElementById('insightCard').style.display = 'block';
+}
+
+function generateInsight(delta, pct) {
+  const smkChanged  = current.smoke  !== BASE.smoke;
+  const actChanged  = current.active !== BASE.active;
+  const bpChanged   = current.ap_hi  !== BASE.ap_hi || current.ap_lo !== BASE.ap_lo;
+  const wtChanged   = current.weight !== BASE.weight;
+
+  if (delta < -10) return `Excellent! These changes could reduce your cardiovascular risk by ${Math.abs(delta).toFixed(1)}%. Small consistent lifestyle improvements make a significant difference over time.`;
+  if (delta < -5)  return `Good progress. A ${Math.abs(delta).toFixed(1)}% reduction in risk is meaningful. Continue making these improvements for even better outcomes.`;
+  if (delta > 10)  return `These changes significantly increase cardiovascular risk by ${delta.toFixed(1)}%. Consider reversing them, especially blood pressure and smoking changes.`;
+  if (smkChanged && current.smoke === 0) return 'Quitting smoking is one of the most impactful changes you can make for heart health. The risk reduction shown here is a strong motivator.';
+  if (actChanged && current.active === 1) return 'Becoming physically active provides a measurable reduction in CVD risk. Even 30 minutes of moderate exercise daily makes a difference.';
+  if (bpChanged && current.ap_hi < BASE.ap_hi) return 'Lowering blood pressure through diet, exercise, and stress reduction directly reduces heart disease risk.';
+  if (wtChanged && current.weight < BASE.weight) return `Reducing weight improves BMI, blood pressure, and cholesterol — all at once. This has a compound effect on heart risk.`;
+  return 'Try adjusting blood pressure, smoking, or physical activity to see the biggest impact on your cardiovascular risk score.';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span> AI-Powered · Explainable · Real-time
+  </div>
+  <h1 class="hero-title">
+    AI-Powered <em>Cardiovascular</em><br>Risk Prediction
+  </h1>
+  <p class="hero-sub">
+    Enter your health data and get an instant cardiovascular disease risk prediction
+    with a clear explanation of exactly why — powered by a stacking ensemble model.
+  </p>
+  <div class="hero-actions">
+    <a href="/predict" class="btn-primary">Start Prediction →</a>
+    <a href="/health-check" class="btn-ghost">⚡ Quick 2-Min Check</a>
+  </div>
+</section>
+
+<div class="page">
+
+  <!-- CVD INFO SECTION -->
+  <div class="page-header">
+    <div class="page-eyebrow">About the Disease</div>
+    <div class="page-title">What is Cardiovascular Disease?</div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;padding:28px 32px;">
+    <p style="color:var(--slate);line-height:1.8;font-size:0.95rem;max-width:820px;">
+      Cardiovascular disease (CVD) refers to a group of disorders affecting the
+      <strong style="color:var(--white);">heart and blood vessels</strong>,
+      including coronary artery disease, heart attacks, strokes, and heart failure.
+      It is the <strong style="color:var(--red);">leading cause of death globally</strong>
+      — responsible for over 17.9 million deaths each year.
+      Early detection and lifestyle changes can significantly reduce risk.
+    </p>
+  </div>
+
+  <!-- CVD STATS ROW -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:40px;">
+    <div class="card" style="text-align:center;padding:20px 12px;">
+      <div style="font-size:2rem;font-weight:800;color:var(--red);font-family:'Instrument Serif',serif;">17.9M</div>
+      <div style="font-size:0.8rem;color:var(--slate);margin-top:4px;">Deaths per year globally</div>
+    </div>
+    <div class="card" style="text-align:center;padding:20px 12px;">
+      <div style="font-size:2rem;font-weight:800;color:var(--amber);font-family:'Instrument Serif',serif;">32%</div>
+      <div style="font-size:0.8rem;color:var(--slate);margin-top:4px;">Of all global deaths</div>
+    </div>
+    <div class="card" style="text-align:center;padding:20px 12px;">
+      <div style="font-size:2rem;font-weight:800;color:var(--amber);font-family:'Instrument Serif',serif;">80%</div>
+      <div style="font-size:0.8rem;color:var(--slate);margin-top:4px;">Preventable with lifestyle changes</div>
+    </div>
+    <div class="card" style="text-align:center;padding:20px 12px;">
+      <div style="font-size:2rem;font-weight:800;color:var(--green);font-family:'Instrument Serif',serif;">5–10yr</div>
+      <div style="font-size:0.8rem;color:var(--slate);margin-top:4px;">Earlier onset in South Asia</div>
+    </div>
+  </div>
+
+  <!-- WARNING SIGNS -->
+  <div class="page-header">
+    <div class="page-eyebrow">Warning Signs</div>
+    <div class="page-title">Common CVD Symptoms to Watch</div>
+  </div>
+
+  <div class="features-grid" style="margin-bottom:48px;">
+    <div class="feature-card" style="border-left:3px solid var(--red);">
+      <div class="feature-icon">💔</div>
+      <div class="feature-title">Chest Pain or Pressure</div>
+      <div class="feature-desc">Tightness, squeezing, or pressure in the chest — especially during physical activity or stress. May radiate to the arm or jaw.</div>
+    </div>
+    <div class="feature-card" style="border-left:3px solid var(--amber);">
+      <div class="feature-icon">😮‍💨</div>
+      <div class="feature-title">Shortness of Breath</div>
+      <div class="feature-desc">Difficulty breathing during routine activities or even at rest — often an early sign of heart failure or artery blockage.</div>
+    </div>
+    <div class="feature-card" style="border-left:3px solid var(--amber);">
+      <div class="feature-icon">💫</div>
+      <div class="feature-title">Dizziness or Fainting</div>
+      <div class="feature-desc">Sudden lightheadedness or loss of consciousness may indicate irregular heart rhythm or severely reduced blood flow.</div>
+    </div>
+    <div class="feature-card" style="border-left:3px solid var(--red);">
+      <div class="feature-icon">🦵</div>
+      <div class="feature-title">Swollen Legs or Ankles</div>
+      <div class="feature-desc">Fluid buildup (oedema) in the lower limbs can indicate the heart is not pumping blood efficiently enough.</div>
+    </div>
+    <div class="feature-card" style="border-left:3px solid var(--amber);">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Rapid or Irregular Heartbeat</div>
+      <div class="feature-desc">Palpitations, fluttering, or a pounding sensation in the chest can signal arrhythmia — an abnormal heart rhythm.</div>
+    </div>
+    <div class="feature-card" style="border-left:3px solid var(--slate);">
+      <div class="feature-icon">😴</div>
+      <div class="feature-title">Extreme Fatigue</div>
+      <div class="feature-desc">Persistent tiredness unrelated to activity — especially in women — can be an early warning sign of heart disease.</div>
+    </div>
+  </div>
+
+  <!-- RISK FACTORS -->
+  <div class="page-header">
+    <div class="page-eyebrow">Risk Factors</div>
+    <div class="page-title">What Raises Your CVD Risk?</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:48px;">
+    <div class="card" style="display:flex;align-items:flex-start;gap:14px;padding:18px 20px;">
+      <span style="font-size:1.4rem;">🩸</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">High Blood Pressure</div>
+        <div style="font-size:0.8rem;color:var(--slate);">Damages artery walls, forcing the heart to work harder.</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;align-items:flex-start;gap:14px;padding:18px 20px;">
+      <span style="font-size:1.4rem;">🍔</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">High Cholesterol</div>
+        <div style="font-size:0.8rem;color:var(--slate);">Builds plaque in arteries, narrowing blood flow to the heart.</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;align-items:flex-start;gap:14px;padding:18px 20px;">
+      <span style="font-size:1.4rem;">🚬</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">Smoking</div>
+        <div style="font-size:0.8rem;color:var(--slate);">Doubles CVD risk. Damages blood vessels and reduces oxygen in the blood.</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;align-items:flex-start;gap:14px;padding:18px 20px;">
+      <span style="font-size:1.4rem;">🍩</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">Obesity / High BMI</div>
+        <div style="font-size:0.8rem;color:var(--slate);">Increases strain on the heart and contributes to hypertension and diabetes.</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;align-items:flex-start;gap:14px;padding:18px 20px;">
+      <span style="font-size:1.4rem;">🏋️</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">Physical Inactivity</div>
+        <div style="font-size:0.8rem;color:var(--slate);">Sedentary lifestyle weakens the heart muscle and raises blood pressure.</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;align-items:flex-start;gap:14px;padding:18px 20px;">
+      <span style="font-size:1.4rem;">🍬</span>
+      <div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px;">Diabetes / High Glucose</div>
+        <div style="font-size:0.8rem;color:var(--slate);">High blood sugar damages blood vessels and significantly raises CVD risk.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOL FEATURES -->
+  <div class="page-header">
+    <div class="page-eyebrow">What's Inside</div>
+    <div class="page-title">Everything you need to understand your heart health</div>
+  </div>
+
+  <div class="features-grid" style="margin-bottom:56px;">
+    <div class="feature-card">
+      <div class="feature-icon">🩺</div>
+      <div class="feature-title">Risk Prediction</div>
+      <div class="feature-desc">Enter your health data and get an instant cardiovascular risk result with a confidence score.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💡</div>
+      <div class="feature-title">AI Explainability</div>
+      <div class="feature-desc">Every prediction comes with a full explanation showing which health factors influenced the result and by how much.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔬</div>
+      <div class="feature-title">What If Simulator</div>
+      <div class="feature-desc">Adjust your health values and instantly see how your risk changes — find out which improvement helps the most.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">❤️</div>
+      <div class="feature-title">Health Score</div>
+      <div class="feature-desc">Get a personalised 0–100 cardiovascular health score with colour-coded BMI and blood pressure status.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <div class="feature-title">Personalised Tips</div>
+      <div class="feature-desc">Actionable health recommendations tailored to your specific inputs — not generic advice.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Quick Health Check</div>
+      <div class="feature-desc">A 2-minute Yes/No quiz — no numbers needed — to get an instant heart health signal.</div>
+    </div>
+  </div>
+
+  {% if history %}
+  <div style="margin-bottom:48px;">
+    <div class="page-header" style="margin-bottom:20px;">
+      <div class="page-eyebrow">Recent activity</div>
+      <div class="page-title" style="font-size:1.6rem;">Previous Results</div>
+    </div>
+    <div class="card">
+      {% for h in history %}
+      <div class="history-row">
+        <div>
+          <span style="font-weight:700;">{{ h.patient_name or 'Patient' }}</span>
+          <span style="color:var(--slate);font-size:0.82rem;margin-left:8px;">Age {{ h.age|int }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:0.8rem;color:var(--slate);">Score:
+            <strong style="color:var(--white);">{{ h.health_score }}</strong>
+          </span>
+          <span class="risk-pill {{ 'high' if 'High' in h.overall_result else 'low' }}"
+                style="font-size:0.78rem;padding:4px 10px;">
+            {{ '⚠ High Risk' if 'High' in h.overall_result else '✅ Low Risk' }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="page-header">
+    <div class="page-eyebrow">Process</div>
+    <div class="page-title">How HeartSense works</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+    <div class="card" style="text-align:center;">
+      <div style="font-family:'Instrument Serif',serif;font-size:3rem;color:rgba(239,35,60,0.3);line-height:1;margin-bottom:12px;">01</div>
+      <div style="font-weight:700;margin-bottom:6px;">Enter Your Data</div>
+      <div style="color:var(--slate);font-size:0.83rem;">Age, blood pressure, cholesterol, glucose, BMI, and lifestyle habits.</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-family:'Instrument Serif',serif;font-size:3rem;color:rgba(239,35,60,0.3);line-height:1;margin-bottom:12px;">02</div>
+      <div style="font-weight:700;margin-bottom:6px;">AI Predicts Risk</div>
+      <div style="color:var(--slate);font-size:0.83rem;">The ensemble model analyses your inputs and produces a risk score with confidence percentage.</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-family:'Instrument Serif',serif;font-size:3rem;color:rgba(239,35,60,0.3);line-height:1;margin-bottom:12px;">03</div>
+      <div style="font-weight:700;margin-bottom:6px;">Understand Why</div>
+      <div style="color:var(--slate);font-size:0.83rem;">Each factor's contribution is shown in 3 visual chart styles — full transparency.</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-family:'Instrument Serif',serif;font-size:3rem;color:rgba(239,35,60,0.3);line-height:1;margin-bottom:12px;">04</div>
+      <div style="font-weight:700;margin-bottom:6px;">Simulate & Improve</div>
+      <div style="color:var(--slate);font-size:0.83rem;">Use the What If simulator to find out which change reduces your risk the most.</div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-sm">
+
+  <div class="page-header">
+    <div class="page-eyebrow">Step-by-step</div>
+    <div class="page-title">Patient Health Assessment</div>
+    <div class="page-sub">Fill in all fields below for an instant cardiovascular risk prediction.</div>
+  </div>
+
+  <form action="/predict" method="POST">
+  <div class="form-card">
+
+    <div class="form-section">
+      <div class="form-section-label">Patient Name</div>
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div>
+          <label>Name (optional)</label>
+          <input type="text" name="patient_name" placeholder="e.g. John Doe"
+                 style="width:100%;background:var(--navy-3);border:1px solid rgba(255,255,255,0.09);
+                        color:var(--white);font-family:var(--font);font-size:0.9rem;
+                        padding:11px 14px;border-radius:10px;">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-label">Basic Information</div>
+      <div class="form-grid form-grid-4">
+        <div>
+          <label>Age (years)</label>
+          <input type="number" name="age" min="18" max="100" placeholder="e.g. 45" required>
+        </div>
+        <div>
+          <label>Gender</label>
+          <select name="gender">
+            <option value="1">Male</option>
+            <option value="0">Female</option>
+          </select>
+        </div>
+        <div>
+          <label>Height (cm)</label>
+          <input type="number" name="height" min="100" max="220" placeholder="e.g. 170" required>
+        </div>
+        <div>
+          <label>Weight (kg)</label>
+          <input type="number" name="weight" min="20" max="300" step="0.1" placeholder="e.g. 70" required>
+        </div>
+      </div>
+      <div class="form-hint" style="margin-bottom:16px;">💡 BMI is calculated automatically from height and weight.</div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-label">Blood Pressure</div>
+      <div class="form-grid form-grid-2">
+        <div>
+          <label>Systolic BP (mmHg)</label>
+          <input type="number" name="ap_hi" min="60" max="250" placeholder="Normal: 110–120" required>
+          <div class="form-hint">The upper number (e.g. 120 in "120/80")</div>
+        </div>
+        <div>
+          <label>Diastolic BP (mmHg)</label>
+          <input type="number" name="ap_lo" min="40" max="200" placeholder="Normal: 70–80" required>
+          <div class="form-hint">The lower number (e.g. 80 in "120/80")</div>
+        </div>
+      </div>
+      <div class="alert alert-info" style="margin-bottom:16px;">
+        💡 <strong>Don't know your BP?</strong> A normal reading is around 120/80 mmHg. Visit a pharmacy for a free check.
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-label">Health Indicators</div>
+      <div class="form-grid form-grid-2">
+        <div>
+          <label>Cholesterol Level</label>
+          <select name="cholesterol">
+            <option value="1">Normal</option>
+            <option value="2">Above Normal</option>
+            <option value="3">Well Above Normal</option>
+          </select>
+        </div>
+        <div>
+          <label>Glucose Level</label>
+          <select name="gluc">
+            <option value="1">Normal</option>
+            <option value="2">Above Normal</option>
+            <option value="3">Well Above Normal</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-label">Lifestyle Factors</div>
+      <div class="form-grid form-grid-3">
+        <div>
+          <label>Do you smoke?</label>
+          <select name="smoke">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div>
+          <label>Alcohol consumption?</label>
+          <select name="alco">
+            <option value="0">No / Rarely</option>
+            <option value="1">Yes / Regularly</option>
+          </select>
+        </div>
+        <div>
+          <label>Physical activity?</label>
+          <select name="active">
+            <option value="1">Active (30+ min/day)</option>
+            <option value="0">Inactive / Sedentary</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <button type="submit" class="btn-primary" style="font-size:1rem;padding:14px 44px;">
+        ♥ &nbsp;Analyse My Heart Risk
+      </button>
+      <div style="font-size:0.78rem;color:var(--slate);margin-top:10px;">
+        Instant result · Saved to your dashboard · No data shared externally
+      </div>
+    </div>
+
+  </div>
+  </form>
+</div>
+{% endblock %}
