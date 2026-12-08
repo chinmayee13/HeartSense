@@ -40,12 +40,7 @@ pip install -r requirements.txt
 
 # 3. Train the model (only once, or after dataset changes)
 python models/train_model.py
-
-# 4. (Optional) Set a secret key for sessions
-#    PowerShell:  $env:SECRET_KEY = "your-long-random-string"
-#    Bash:        export SECRET_KEY="your-long-random-string"
-
-# 5. Run the application
+# 4. Run the application
 python app.py
 ```
 
@@ -56,23 +51,23 @@ Then open **http://127.0.0.1:5000** in your browser.
 ```
 cvd-project/
 ├── app.py                      # Flask routes & main application
-├── config.py                   # Configuration
+├── config.py                  
 ├── requirements.txt
 ├── models/
-│   ├── train_model.py          # Train lifestyle model (selects best of 3)
-│   ├── train_clinical_model.py # Train clinical (Random Forest) model
-│   ├── compare_models.py       # Model comparison
-│   ├── model_comparison.py     # Model comparison
+│   ├── train_model.py          
+│   ├── train_clinical_model.py 
+│   ├── compare_models.py       
+│   ├── model_comparison.py     
 │   ├── model.pkl               # Saved model (generated after training)
 │   └── lifestyle_meta.json     # Model metadata & metrics
 ├── prediction/
-│   └── predict.py              # Prediction functions
+│   └── predict.py             
 ├── explainability/
 │   ├── shap_explainer.py       # SHAP value computation
 │   ├── shap_plots.py           # SHAP chart generation
-│   └── feature_importance.py   # Feature importance
+│   └── feature_importance.py  
 ├── preprocessing/
-│   ├── data_cleaning.py        # Data cleaning & validation
+│   ├── data_cleaning.py      
 │   ├── feature_engineering.py  # BMI, pulse pressure, hypertension flag
 │   └── scaler.pkl              # Fitted StandardScaler
 ├── reports/
